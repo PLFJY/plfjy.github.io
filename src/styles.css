@@ -123,7 +123,12 @@ body {
   font-size: 3rem;
   line-height: 1.25;
   font-weight: var(--fontWeightBold);
-  background: linear-gradient(90deg, var(--colorBrandForeground1), var(--colorPaletteRedForeground1));
+  background: linear-gradient(
+    90deg,
+    var(--colorBrandForeground1),
+    var(--colorPaletteLavenderBorderActive) 55%,
+    var(--colorPaletteLilacBorderActive)
+  );
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
