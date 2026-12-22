@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Spinner } from "@fluentui/react-components";
 import { useTranslation } from "react-i18next";
 import { loadGamesItems, shuffleGamesItems } from "../api/gamesManifest";
 import CoverListDialog from "./media/CoverListDialog";
@@ -8,7 +9,6 @@ function GamesSection() {
   const { t } = useTranslation();
   const [items, setItems] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -36,25 +36,26 @@ function GamesSection() {
   const shuffledItems = useMemo(() => shuffleGamesItems(mediaItems), [mediaItems]);
 
   return (
-    <section className="section media-section">
+    <section className="section">
       <h2 className="section-title">{t("sections.games")}</h2>
       <div className="section-content media-section-content">
-        {isLoading && <p className="media-state-text">{t("games.loading")}</p>}
-        {!isLoading && items.length === 0 && <p className="media-state-text">{t("games.empty")}</p>}
+        {isLoading && <Spinner size="small" label={t("games.loading")} />}
+        {!isLoading && items.length === 0 && <p className="media-state-text" role="status">{t("games.empty")}</p>}
         {!isLoading && shuffledItems.length > 0 && <CoverMarqueeCarousel items={shuffledItems} />}
       </div>
       <div className="media-section-actions">
-        <button type="button" className="cover-view-all-btn" onClick={() => setIsDialogOpen(true)} disabled={items.length === 0}>
-          {t("games.viewAll")}
-        </button>
+        <CoverListDialog
+          items={mediaItems}
+          title={t("sections.games")}
+          labels={{
+            viewAll: t("games.viewAll"),
+            close: t("games.close"),
+            previous: t("games.previous"),
+            next: t("games.next"),
+            page: t("games.page")
+          }}
+        />
       </div>
-      <CoverListDialog
-        items={mediaItems}
-        isOpen={isDialogOpen}
-        onClose={() => setIsDialogOpen(false)}
-        title={t("sections.games")}
-        labels={{ close: t("games.close"), previous: t("games.previous"), next: t("games.next"), page: t("games.page") }}
-      />
     </section>
   );
 }

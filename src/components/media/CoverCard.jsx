@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ImageOff24Regular } from "@fluentui/react-icons";
 
 function getCoverUrl(item) {
   return item.cover?.large || item.cover?.medium || item.cover?.extraLarge || "";
@@ -24,6 +25,7 @@ function CoverCard({ item, eager = false }) {
           />
         ) : (
           <div className="cover-card-placeholder" aria-hidden="true">
+            <ImageOff24Regular />
             <span>{title}</span>
           </div>
         )}

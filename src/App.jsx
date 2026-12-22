@@ -1,5 +1,15 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Button, FluentProvider, Link } from "@fluentui/react-components";
+import {
+  BookOpen24Regular,
+  LocalLanguage20Regular,
+  Mail24Regular,
+  WeatherMoon20Regular,
+  WeatherSunny20Regular
+} from "@fluentui/react-icons";
+import { darkTheme, lightTheme } from "./design/theme";
+import QqContact from "./components/QqContact";
 import IconTile from "./components/IconTile";
 import ProjectCard from "./components/ProjectCard";
 import Section from "./components/Section";
@@ -38,78 +48,6 @@ function App() {
   const [currentCharCount, setCurrentCharCount] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
   const [useHardThemeSwitch, setUseHardThemeSwitch] = useState(false);
-  const [isQqQrVisible, setIsQqQrVisible] = useState(false);
-  const [qqQrPlacement, setQqQrPlacement] = useState("right");
-  const qqContactRef = useRef(null);
-  const qqQrPopoverRef = useRef(null);
-  const qqPointerTypeRef = useRef(null);
-
-  useLayoutEffect(() => {
-    const updateQqQrPlacement = () => {
-      const contact = qqContactRef.current;
-      const popover = qqQrPopoverRef.current;
-      if (!contact || !popover) {
-        return;
-      }
-
-      const contactRect = contact.getBoundingClientRect();
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
-      const rightSpace = viewportWidth - contactRect.right;
-      const topSpace = contactRect.top;
-      const bottomSpace = viewportHeight - contactRect.bottom;
-      const gap = 16;
-      const popoverWidth = popover.offsetWidth || 232;
-      const popoverHeight = popover.offsetHeight || 429;
-      const contactCenter = contactRect.top + contactRect.height / 2;
-      const rightPopoverTop = contactCenter - popoverHeight / 2;
-      const rightPopoverBottom = contactCenter + popoverHeight / 2;
-
-      const fitsRight =
-        rightSpace >= popoverWidth + gap &&
-        rightPopoverTop >= gap &&
-        rightPopoverBottom <= viewportHeight - gap;
-
-      if (fitsRight) {
-        setQqQrPlacement("right");
-      } else if (topSpace >= popoverHeight + gap) {
-        setQqQrPlacement("top");
-      } else {
-        setQqQrPlacement("bottom");
-      }
-    };
-
-    updateQqQrPlacement();
-    window.addEventListener("resize", updateQqQrPlacement);
-
-    return () => window.removeEventListener("resize", updateQqQrPlacement);
-  }, [isQqQrVisible]);
-
-  useEffect(() => {
-    if (!isQqQrVisible) {
-      return undefined;
-    }
-
-    const closeQqQrWhenClickingOutside = (event) => {
-      if (!qqContactRef.current?.contains(event.target)) {
-        setIsQqQrVisible(false);
-      }
-    };
-
-    const closeQqQrWithEscape = (event) => {
-      if (event.key === "Escape") {
-        setIsQqQrVisible(false);
-      }
-    };
-
-    document.addEventListener("pointerdown", closeQqQrWhenClickingOutside);
-    document.addEventListener("keydown", closeQqQrWithEscape);
-
-    return () => {
-      document.removeEventListener("pointerdown", closeQqQrWhenClickingOutside);
-      document.removeEventListener("keydown", closeQqQrWithEscape);
-    };
-  }, [isQqQrVisible]);
 
   useEffect(() => {
     document.title = t("siteTitle");
@@ -200,86 +138,57 @@ function App() {
     i18n.changeLanguage(language);
   };
 
-  const handleQqPointerEnter = (event) => {
-    if (event.pointerType !== "touch") {
-      setIsQqQrVisible(true);
-    }
-  };
-
-  const handleQqPointerLeave = (event) => {
-    if (event.pointerType !== "touch") {
-      setIsQqQrVisible(false);
-    }
-  };
-
-  const handleQqPointerDown = (event) => {
-    qqPointerTypeRef.current = event.pointerType;
-  };
-
-  const handleQqClick = () => {
-    const isTouchClick = qqPointerTypeRef.current === "touch";
-    qqPointerTypeRef.current = null;
-
-    if (isTouchClick) {
-      setIsQqQrVisible((visible) => !visible);
-      return;
-    }
-
-    setIsQqQrVisible(true);
-  };
-
   const socialLinks = [
     {
       key: "bilibili",
       href: "https://space.bilibili.com/453909624/",
-      iconClassName: "fab fa-bilibili"
+      icon: <i className="fab fa-bilibili" aria-hidden="true" />
     },
     {
       key: "github",
       href: "https://github.com/PLFJY/",
-      iconClassName: "fab fa-github"
+      icon: <i className="fab fa-github" aria-hidden="true" />
     },
     {
       key: "blog",
       href: "https://blog.plfjy.top/",
-      iconClassName: "fas fa-blog"
+      icon: <BookOpen24Regular />
     }
   ];
 
   return (
-    <>
-      <header>
+    <FluentProvider
+      className="page-root"
+      theme={isLightTheme ? lightTheme : darkTheme}
+      applyStylesToPortals={false}
+      lang={i18n.language}
+    >
+      <header className="site-header">
         <div className="header-left">
           <img src="/assets/header.png" alt="avatar" className="header-avatar" />
           <div className="header-name">{t("name")}</div>
         </div>
         <div className="header-right">
           <div className="lang-switch">
-            <button
-              type="button"
-              className={i18n.language === "zh-CN" ? "active" : ""}
-              onClick={() => switchLanguage("zh-CN")}
-            >
-              中文
-            </button>
-            <button
-              type="button"
-              className={i18n.language === "en-US" ? "active" : ""}
-              onClick={() => switchLanguage("en-US")}
-            >
-              EN
-            </button>
+            <LocalLanguage20Regular aria-hidden="true" />
+            {["zh-CN", "en-US"].map((language) => (
+              <Button
+                key={language}
+                appearance={i18n.language === language ? "primary" : "secondary"}
+                aria-pressed={i18n.language === language}
+                onClick={() => switchLanguage(language)}
+              >
+                {language === "zh-CN" ? "中文" : "EN"}
+              </Button>
+            ))}
           </div>
-          <button
-            type="button"
-            className={`theme-toggle ${isLightTheme ? "" : "dark"}`}
+          <Button
+            appearance="subtle"
+            size="large"
+            icon={isLightTheme ? <WeatherMoon20Regular /> : <WeatherSunny20Regular />}
             onClick={() => setIsLightTheme((value) => !value)}
             aria-label={isLightTheme ? t("theme.dark") : t("theme.light")}
-          >
-            <i className="fas fa-moon" />
-            <i className="fas fa-sun" />
-            <span className="toggle-circle" />
-          </button>
+          />
         </div>
       </header>
 
@@ -288,65 +197,34 @@ function App() {
           <img src="/assets/header.png" alt="avatar" className="avatar-large" />
           <h1 className="name">{t("name")}</h1>
           <div className="tagline">
-            <span className="typing-text">{typingText}</span>
+            <span>{typingText}</span>
             <span className="typing-cursor" aria-hidden="true" />
           </div>
           <div className="links">
             {socialLinks.map((link) => (
-              <a href={link.href} target="_blank" className="link-btn" rel="noreferrer" key={link.key}>
-                <i className={link.iconClassName} />
-                <span>{t(`links.${link.key}`)}</span>
-              </a>
+              <Button
+                as="a"
+                size="large"
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+                key={link.key}
+                icon={link.icon}
+              >
+                {t(`links.${link.key}`)}
+              </Button>
             ))}
           </div>
-          <div className="contact-links" aria-label={t("social.label")}>
-            <a
-              className="contact-icon-btn"
+          <div className="contact-links" role="group" aria-label={t("social.label")}>
+            <Button
+              as="a"
+              size="large"
+              icon={<Mail24Regular />}
               href="mailto:zero@plfjy.top"
               aria-label={t("social.emailAria")}
               title={t("social.emailTitle")}
-            >
-              <i className="fas fa-envelope" aria-hidden="true" />
-            </a>
-            <div
-              ref={qqContactRef}
-              className={`qq-contact ${isQqQrVisible ? "is-open" : ""} qq-contact-${qqQrPlacement}`}
-              onPointerEnter={handleQqPointerEnter}
-              onPointerLeave={handleQqPointerLeave}
-              onPointerCancel={() => {
-                qqPointerTypeRef.current = null;
-              }}
-            >
-              <button
-                type="button"
-                className="contact-icon-btn"
-                aria-label={t("social.qqAria")}
-                aria-expanded={isQqQrVisible}
-                title={t("social.qqTitle")}
-                onPointerDown={handleQqPointerDown}
-                onClick={handleQqClick}
-                onFocus={() => {
-                  if (qqPointerTypeRef.current !== "touch") {
-                    setIsQqQrVisible(true);
-                  }
-                }}
-                onBlur={(event) => {
-                  if (!event.currentTarget.parentElement?.contains(event.relatedTarget)) {
-                    setIsQqQrVisible(false);
-                  }
-                }}
-              >
-                <i className="fab fa-qq" aria-hidden="true" />
-              </button>
-              <div
-                ref={qqQrPopoverRef}
-                className="qq-qr-popover"
-                role="status"
-                aria-hidden={!isQqQrVisible}
-              >
-                <img src="/assets/qq.jpg" alt={t("social.qqQrAlt")} />
-              </div>
-            </div>
+            />
+            <QqContact />
           </div>
         </div>
 
@@ -372,22 +250,21 @@ function App() {
             <IconTile key={os.name} {...os} />
           ))}
         </Section>
-        
+
         <WatchedAnimeSection />
 
         <GamesSection />
-
       </main>
 
       <footer className="site-footer">
         <div className="footer-copyright">© 2025 - 2026</div>
         <img src="/assets/logo.png" alt="PLFJY logo" className="footer-logo" />
         <div className="footer-name">{t("name")}</div>
-        <a target="_blank" rel="nofollow" href="https://icp.gov.moe/?keyword=20259514">萌ICP备20259514号</a>
+        <Link target="_blank" rel="nofollow" href="https://icp.gov.moe/?keyword=20259514">萌ICP备20259514号</Link>
       </footer>
 
       <img src="/assets/sticker.png" alt="sticker" className="anime-sticker" />
-    </>
+    </FluentProvider>
   );
 }
 
